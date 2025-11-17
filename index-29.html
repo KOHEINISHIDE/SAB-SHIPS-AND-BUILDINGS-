@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SAB(Ships and Buildings) - Orchestrating complex global projects through negotiation and coordination">
+    <title>SAB(Ships and Buildings) | Global Project Orchestrator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #c9a961;
+            --border: #2a2a2a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-primary);
+            line-height: 1.8;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Time Travel Opening Animation */
+        .bigbang-intro {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000000;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .bigbang-intro.hidden {
+            opacity: 0;
+            transition: opacity 1s ease-out;
+        }
+
+        .bigbang-intro.removed {
+            display: none;
+        }
+
+        .time-year {
+            font-size: 8rem;
+            font-weight: 100;
+            letter-spacing: 0.3em;
+            color: #ffffff;
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 20px rgba(201, 169, 97, 0.6),
+                0 0 40px rgba(201, 169, 97, 0.4);
+            animation: timeGlitch 0.1s infinite;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .time-year::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(201, 169, 97, 0.1) 0%, transparent 70%);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes timeGlitch {
+            0%, 90%, 100% {
+                transform: translate(0, 0) scale(1);
+                filter: blur(0px);
+            }
+            92% {
+                transform: translate(-2px, 2px) scale(1.02);
+                filter: blur(0.5px);
+            }
+            94% {
+                transform: translate(2px, -2px) scale(0.98);
+                filter: blur(0.3px);
+            }
+            96% {
+                transform: translate(-1px, -1px) scale(1.01);
+                filter: blur(0.2px);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.3;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+        }
+
+        .time-particles {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            transform: translate(-50%, -50%);
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(201, 169, 97, 0.8);
+            border-radius: 50%;
+            animation: particleFloat 3s ease-out infinite;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .main-content {
+            opacity: 0;
+            animation: fadeIn 1s ease-in 5s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Animated Background Gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            animation: gradientCycle 60s ease-in-out infinite;
+        }
+
+        @keyframes gradientCycle {
+            0% { background: #0a0a0a; }
+            25% { background: #2a2a2a; }
+            50% { background: #4a4a4a; }
+            75% { background: #2a2a2a; }
+            100% { background: #0a0a0a; }
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 2000;
+            padding: 1rem 2rem;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .language-switch {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .lang-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .lang-btn.active {
+            background: var(--accent);
+            color: #0a0a0a;
+            border-color: var(--accent);
+        }
+
+        .lang-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .lang-btn.active:hover {
+            background: var(--accent);
+            color: #0a0a0a;
+        }
+
+        /* Content Container */
+        .content-wrapper {
+            margin-top: 60px;
+            width: 100%;
+        }
+
+        .language-content {
+            display: none;
+            width: 100%;
+        }
+
+        .language-content.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            padding: 1.5rem 4rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 8rem 4rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            background-image: url('earth-background.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 0;
+        }
+
+        .hero > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 200;
+            line-height: 1.2;
+            margin-bottom: 2rem;
+            letter-spacing: -2px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            max-width: 600px;
+            line-height: 1.8;
+        }
+
+        .hero-subtitle-underline {
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 4px;
+        }
+
+        .cta-link {
+            display: inline-block;
+            margin-top: 3rem;
+            padding: 1.2rem 3rem;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 300;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .cta-link:hover {
+            background: var(--accent);
+            color: #0a0a0a;
+        }
+
+        /* Section */
+        .section {
+            padding: 8rem 4rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 200;
+            margin-bottom: 4rem;
+            letter-spacing: -1px;
+        }
+
+        /* Strengths */
+        .strengths-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .strength-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            padding: 3rem 2.5rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .strength-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .strength-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .strength-card:hover::before {
+            opacity: 1;
+        }
+
+        .strength-number {
+            font-size: 4rem;
+            font-weight: 100;
+            color: var(--accent);
+            opacity: 0.3;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .strength-card h3 {
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+        }
+
+        .strength-card p {
+            color: var(--text-secondary);
+            font-weight: 300;
+            line-height: 1.9;
+            margin-bottom: 1.5rem;
+        }
+
+        .strength-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 300;
+            color: var(--accent);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 1024px) {
+            .strengths-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+
+        /* Services */
+        .service-item {
+            background: rgba(26, 26, 26, 0.5);
+            padding: 3rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .service-item h3 {
+            font-size: 1.3rem;
+            font-weight: 300;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .service-item p {
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* Case Studies */
+        .case-item {
+            background: rgba(26, 26, 26, 0.5);
+            padding: 3rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .case-meta {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .case-item h3 {
+            font-size: 1.4rem;
+            font-weight: 300;
+            margin-bottom: 1.5rem;
+        }
+
+        .case-item p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        /* Partners Section */
+        .partners-section {
+            padding: 6rem 0;
+            border-top: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .partners-title {
+            font-size: 2.5rem;
+            font-weight: 200;
+            margin-bottom: 3rem;
+            letter-spacing: -1px;
+            text-align: center;
+        }
+
+        .partners-scroll {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .partners-track {
+            display: flex;
+            gap: 4rem;
+            padding: 2rem 4rem;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+        }
+
+        .partners-track::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .partners-track::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .partners-track::-webkit-scrollbar-thumb {
+            background: var(--accent);
+        }
+
+        .partner-logo {
+            flex-shrink: 0;
+            width: 180px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .scroll-button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(201, 169, 97, 0.2);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .scroll-button:hover {
+            background: var(--accent);
+            color: #0a0a0a;
+        }
+
+        .scroll-left {
+            left: 1rem;
+        }
+
+        .scroll-right {
+            right: 1rem;
+        }
+
+        /* News */
+        .news-item {
+            padding: 2rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 3rem;
+        }
+
+        .news-date {
+            font-weight: 300;
+            color: var(--text-secondary);
+            min-width: 120px;
+        }
+
+        .news-title {
+            font-weight: 300;
+        }
+
+        /* About */
+        .about-block {
+            margin-bottom: 4rem;
+        }
+
+        .about-block h3 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+        }
+
+        .about-block p {
+            color: var(--text-secondary);
+            font-weight: 300;
+            line-height: 1.9;
+        }
+
+        /* Contact */
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(26, 26, 26, 0.5);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            font-weight: 300;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .submit-button {
+            padding: 1.2rem 3rem;
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            font-size: 1rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-button:hover {
+            background: var(--accent);
+            color: #0a0a0a;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 3rem 4rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 300;
+            font-size: 0.9rem;
+        }
+
+        /* Member Section Styles */
+        .members-scroll {
+            position: relative;
+            padding: 0 4rem;
+        }
+
+        .members-track {
+            display: flex;
+            gap: 3rem;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 2rem 0;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .members-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .member-card {
+            min-width: 350px;
+            max-width: 350px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .member-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border);
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            overflow: hidden;
+        }
+
+        .member-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .member-name {
+            font-size: 1.2rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .member-title {
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .member-bio {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            text-align: left;
+        }
+
+        /* Mobile */
+        @media (max-width: 1024px) {
+            .top-nav {
+                padding: 1rem;
+            }
+
+            .nav-container {
+                justify-content: flex-end;
+            }
+
+            .language-switch {
+                gap: 0.3rem;
+            }
+
+            .lang-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .header {
+                padding: 1rem 1.5rem;
+            }
+
+            .logo {
+                font-size: 1rem;
+            }
+
+            .logo-image {
+                width: 60px;
+                height: 60px;
+            }
+
+            .hero {
+                padding: 4rem 2rem;
+                min-height: 80vh;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .section {
+                padding: 4rem 2rem;
+            }
+
+            .scroll-button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Time Travel Opening Animation -->
+    <div class="bigbang-intro" id="bigbangIntro">
+        <div class="time-particles" id="particles"></div>
+        <div class="time-year" id="timeYear">1192</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="nav-container">
+            <div class="language-switch">
+                <button class="lang-btn active" onclick="switchLanguage('ja')" id="btnJa">JP</button>
+                <button class="lang-btn" onclick="switchLanguage('en')" id="btnEn">EN</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="content-wrapper">
+        <!-- Japanese Content -->
+        <div class="language-content active" id="contentJa">
+            <!-- Header -->
+            <div class="header">
+                <div class="logo">
+                    <img src="logo.png" alt="SAB Logo" class="logo-image">
+                    SAB(Ships and Buildings)
+                </div>
+            </div>
+
+            <!-- Hero -->
+            <section class="hero">
+                <h1 class="hero-title">Global Project<br>Orchestrator</h1>
+                <p class="hero-subtitle"><span class="hero-subtitle-underline">複雑なグローバルプロジェクトを、交渉と調整で成功に導く。</span><br>世界中の最適な人材を編成し、国境を越えた協働を実現します。</p>
+                <a href="#contact-ja" class="cta-link">お問い合わせ</a>
+            </section>
+
+            <!-- Strengths -->
+            <section class="section">
+                <h2 class="section-title">Our Strengths</h2>
+                <div class="strengths-grid">
+                    <div class="strength-card">
+                        <div class="strength-number">01</div>
+                        <h3>交渉力</h3>
+                        <p>複雑な利害関係を調整し、全てのステークホルダーを納得させます。世界中のパートナーと対等な立場で交渉し、最適な条件を引き出します。多文化・多言語環境での交渉実績により、確実な成果を生み出します。</p>
+                        <div class="strength-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">200+</span>
+                                <span class="stat-label">交渉実績</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">50+</span>
+                                <span class="stat-label">対応国</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="strength-card">
+                        <div class="strength-number">02</div>
+                        <h3>調整力</h3>
+                        <p>言語・文化・時差の壁を越えて、プロジェクトをスムーズに進めます。複数のチームを統括し、一つのゴールに向けて調整します。グローバルな視点と柔軟な対応力で、複雑なプロジェクトを確実に成功へと導きます。</p>
+                        <div class="strength-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">150+</span>
+                                <span class="stat-label">プロジェクト</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">98%</span>
+                                <span class="stat-label">成功率</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="strength-card">
+                        <div class="strength-number">03</div>
+                        <h3>営業力</h3>
+                        <p>世界中の信頼できるパートナーを開拓し、ベストチームを編成します。グローバルネットワークを活用し、最適な人材をアサインします。業界トップレベルの専門家とのコネクションにより、プロジェクトに最適なチームを迅速に構築します。</p>
+                        <div class="strength-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">500+</span>
+                                <span class="stat-label">パートナー</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">30+</span>
+                                <span class="stat-label">業界分野</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Services -->
+            <section class="section" id="services-ja">
+                <h2 class="section-title">Services</h2>
+                <div class="service-item">
+                    <h3>海外展開支援</h3>
+                    <p>日本企業の海外進出、海外企業の日本参入を戦略立案から実行までワンストップでサポート。市場調査、パートナー開拓、チーム編成、プロジェクト管理まで。</p>
+                </div>
+                <div class="service-item">
+                    <h3>グローバルチーム編成</h3>
+                    <p>世界中から最適な専門家をアサインし、プロジェクトチームを編成。エンジニア、デザイナー、マーケター、コンサルタントなど、あらゆる職種に対応。</p>
+                </div>
+                <div class="service-item">
+                    <h3>クロスボーダープロジェクト</h3>
+                    <p>複数国にまたがる複雑なプロジェクトを一気通貫でマネジメント。M&A支援、製品開発、多国間共同プロジェクトなど。</p>
+                </div>
+                <div class="service-item">
+                    <h3>企業間交渉・調整</h3>
+                    <p>複雑な交渉・調整案件を中立的な立場からサポート。業務提携交渉、JV設立、紛争解決、利害調整など。</p>
+                </div>
+                <div class="service-item">
+                    <h3>コンサルティング一式</h3>
+                    <p>ビジネス戦略立案から実行支援まで、幅広いコンサルティングサービスを提供。市場分析、事業計画策定、組織設計、業務改善など、企業の成長を総合的にサポート。</p>
+                </div>
+                <div class="service-item">
+                    <h3>通訳、通関業一式</h3>
+                    <p>国際ビジネスに不可欠な通訳サービスと通関業務を包括的にサポート。商談通訳、会議通訳から、輸出入通関手続き、関税申告まで一貫対応。</p>
+                </div>
+            </section>
+
+            <!-- Members -->
+            <section class="section" id="members-ja">
+                <h2 class="section-title">Members</h2>
+                <div class="members-scroll">
+                    <button class="scroll-button scroll-left" onclick="scrollMembers('left-ja')">‹</button>
+                    <div class="members-track" id="membersTrackJa">
+                        <div class="member-card">
+                            <div class="member-photo">
+                                <img src="member1.jpg" alt="Member 1">
+                            </div>
+                            <div class="member-name">山田 太郎</div>
+                            <div class="member-title">CEO / Founder</div>
+                            <div class="member-bio">
+                                グローバルビジネスの最前線で20年以上の経験を持つ。Fortune 500企業でのクロスボーダーM&A、新興市場参入戦略の立案・実行に携わった後、独立。アジア・太平洋地域を中心に、100件以上のプロジェクトを成功に導いた実績を持つ。多様な業界における深い専門知識と、文化的な橋渡し能力を活かし、複雑なグローバルプロジェクトを成功へと導く。東京大学経済学部卒業、ハーバードビジネススクールMBA取得。
+                            </div>
+                        </div>
+                        <div class="member-card">
+                            <div class="member-photo">
+                                <img src="member2.jpg" alt="Member 2">
+                            </div>
+                            <div class="member-name">佐藤 花子</div>
+                            <div class="member-title">COO / Partner</div>
+                            <div class="member-bio">
+                                大手コンサルティングファームで15年間、グローバルオペレーション最適化に従事。多国籍企業のサプライチェーン再構築、海外拠点設立、現地チーム編成などを専門とする。特に東南アジア市場における豊富な人脈と実績を持ち、日本企業のASEAN進出を多数成功に導いた。効率的なプロジェクトマネジメントと、実践的なソリューション提供で高い評価を得ている。慶應義塾大学商学部卒業、シンガポール国立大学MBA取得。
+                            </div>
+                        </div>
+                        <div class="member-card">
+                            <div class="member-photo">
+                                <img src="member3.jpg" alt="Member 3">
+                            </div>
+                            <div class="member-name">鈴木 一郎</div>
+                            <div class="member-title">Strategic Advisor</div>
+                            <div class="member-bio">
+                                国際法務・知的財産権の専門家として25年のキャリアを持つ。国際仲裁、クロスボーダー契約交渉、グローバルコンプライアンス対応を得意とする。複数の多国籍企業で法務責任者を歴任し、複雑な国際取引における法的リスク管理と交渉戦略の立案で実績を積んできた。各国の法制度と商慣習に精通し、円滑なグローバルビジネス展開をリーガル面からサポートする。早稲田大学法学部卒業、ニューヨーク州弁護士資格保有。
+                            </div>
+                        </div>
+                        <div class="member-card">
+                            <div class="member-photo">
+                                <img src="member4.jpg" alt="Member 4">
+                            </div>
+                            <div class="member-name">田中 美咲</div>
+                            <div class="member-title">Business Development</div>
+                            <div class="member-bio">
+                                欧米市場を中心としたビジネス開発の専門家。スタートアップから大企業まで、幅広い規模の企業の海外展開を支援してきた。マーケティング戦略立案、現地パートナー開拓、販路構築において豊富な実績を持つ。特にデジタルマーケティングとブランディングに強みを持ち、クライアントの市場認知度向上と売上拡大に貢献している。上智大学外国語学部卒業、ロンドン大学マーケティング修士取得。
+                            </div>
+                        </div>
+                        <div class="member-card">
+                            <div class="member-photo">
+                                <img src="member5.jpg" alt="Member 5">
+                            </div>
+                            <div class="member-name">高橋 健太</div>
+                            <div class="member-title">Project Manager</div>
+                            <div class="member-bio">
+                                複雑なクロスボーダープロジェクトのマネジメントに特化。IT、製造、サービス業など多様な業界でのプロジェクト実行経験を持つ。多国籍チームの調整、リスク管理、スケジュール管理に長けており、厳しい納期と予算制約の中でも確実にプロジェクトを成功に導く。アジャイル手法とウォーターフォール手法の両方に精通し、プロジェクトの性質に応じた最適なアプローチを提供する。東京工業大学工学部卒業、PMP資格保有。
+                            </div>
+                        </div>
+                    </div>
+                    <button class="scroll-button scroll-right" onclick="scrollMembers('right-ja')">›</button>
+                </div>
+            </section>
+
+            <!-- Case Studies -->
+            <section class="section" id="cases-ja">
+                <h2 class="section-title">Case Studies</h2>
+                <div class="case-item">
+                    <div class="case-meta">
+                        <span>2024.06</span>
+                        <span>化粧品・D2C</span>
+                        <span>Japan → US</span>
+                    </div>
+                    <h3>日本D2Cブランドの米国市場参入支援</h3>
+                    <p><strong>Challenge:</strong> 米国市場への参入を検討するも、現地のことが全く分からず、どこから手をつければいいか不明。</p>
+                    <p><strong>Result:</strong> 6ヶ月で米国市場参入を実現。現地パートナー5社との契約締結、初年度売上目標120%達成。</p>
+                </div>
+                <div class="case-item">
+                    <div class="case-meta">
+                        <span>2024.08</span>
+                        <span>Manufacturing</span>
+                        <span>Japan → Vietnam</span>
+                    </div>
+                    <h3>ベトナム工場立ち上げプロジェクト</h3>
+                    <p><strong>Challenge:</strong> ベトナムでの工場設立を計画するも、現地パートナー選定や許認可の複雑さに直面。</p>
+                    <p><strong>Result:</strong> 信頼できる現地パートナーを開拓し、8ヶ月で工場設立完了。予定より2ヶ月早く稼働開始。</p>
+                </div>
+                <div class="case-item">
+                    <div class="case-meta">
+                        <span>2024.10</span>
+                        <span>IT Startup</span>
+                        <span>Japan・US・UK</span>
+                    </div>
+                    <h3>グローバルプロダクト開発の統括</h3>
+                    <p><strong>Challenge:</strong> 日米英の混成チームでプロダクト開発を行いたいが、調整役がいない。</p>
+                    <p><strong>Result:</strong> 最適なチームを編成し、6ヶ月でβ版リリース。多言語・多文化環境を円滑に運営。</p>
+                </div>
+            </section>
+
+            <!-- Partners -->
+            <section class="partners-section" id="partners-ja">
+                <h2 class="partners-title">Our Partners</h2>
+                <div class="partners-scroll">
+                    <button class="scroll-button scroll-left" onclick="scrollPartners('left-ja')">‹</button>
+                    <div class="partners-track" id="partnersTrackJa">
+                        <div class="partner-logo">Partner Company 1</div>
+                        <div class="partner-logo">Partner Company 2</div>
+                        <div class="partner-logo">Partner Company 3</div>
+                        <div class="partner-logo">Partner Company 4</div>
+                        <div class="partner-logo">Partner Company 5</div>
+                        <div class="partner-logo">Partner Company 6</div>
+                        <div class="partner-logo">Partner Company 7</div>
+                        <div class="partner-logo">Partner Company 8</div>
+                        <div class="partner-logo">Partner Company 9</div>
+                        <div class="partner-logo">Partner Company 10</div>
+                    </div>
+                    <button class="scroll-button scroll-right" onclick="scrollPartners('right-ja')">›</button>
+                </div>
+            </section>
+
+            <!-- News -->
+            <section class="section" id="news-ja">
+                <h2 class="section-title">News</h2>
+                <div class="news-item">
+                    <div class="news-date">2024.12.01</div>
+                    <div class="news-title">Website Launch</div>
+                </div>
+                <div class="news-item">
+                    <div class="news-date">2024.12.05</div>
+                    <div class="news-title">US Market Entry Support for Japanese D2C Brand</div>
+                </div>
+                <div class="news-item">
+                    <div class="news-date">2024.12.10</div>
+                    <div class="news-title">Southeast Asia Expansion Services Now Available</div>
+                </div>
+            </section>
+
+            <!-- About -->
+            <section class="section" id="about-ja">
+                <h2 class="section-title">About Us</h2>
+                <div class="about-block">
+                    <h3>Mission</h3>
+                    <p>複雑なグローバルプロジェクトを、交渉と調整で成功に導く</p>
+                </div>
+                <div class="about-block">
+                    <h3>Vision</h3>
+                    <p>世界中のビジネスパーソンが国境を越えて協働できる未来を創る</p>
+                </div>
+                <div class="about-block">
+                    <h3>Values</h3>
+                    <p>Negotiation | Coordination | Business Development | Integrity</p>
+                </div>
+            </section>
+
+            <!-- Company Info -->
+            <section class="section" id="company-ja">
+                <h2 class="section-title">Company Information</h2>
+                <div class="about-block">
+                    <p>Company: SAB(Ships and Buildings)<br>
+                    Founded: December 2024<br>
+                    Business: Global project execution, International expansion consulting, Global team formation, Corporate negotiation support</p>
+                </div>
+            </section>
+
+            <!-- Contact -->
+            <section class="section" id="contact-ja">
+                <h2 class="section-title">お問い合わせ</h2>
+                <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+                    <div class="form-group">
+                        <label for="company-ja">会社名</label>
+                        <input type="text" id="company-ja" name="company">
+                    </div>
+                    <div class="form-group">
+                        <label for="name-ja">お名前 *</label>
+                        <input type="text" id="name-ja" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email-ja">メールアドレス *</label>
+                        <input type="email" id="email-ja" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone-ja">電話番号</label>
+                        <input type="tel" id="phone-ja" name="phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="inquiry-ja">お問い合わせ種別 *</label>
+                        <select id="inquiry-ja" name="inquiry" required>
+                            <option value="">選択してください</option>
+                            <option value="海外展開">海外展開</option>
+                            <option value="グローバルチーム編成">グローバルチーム編成</option>
+                            <option value="プロジェクト実行">プロジェクト実行</option>
+                            <option value="その他">その他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="message-ja">お問い合わせ内容 *</label>
+                        <textarea id="message-ja" name="message" required></textarea>
+                    </div>
+                    <button type="submit" class="submit-button">送信する</button>
+                </form>
+            </section>
+
+            <!-- Footer -->
+            <div class="footer">
+                <p>&copy; 2025 SAB(Ships and Buildings). All Rights Reserved.</p>
+            </div>
+        </div>
+
+        <!-- English Content -->
+        <div class="language-content" id="contentEn">
+            <!-- Header -->
+            <div class="header">
+                <div class="logo">
+                    <img src="logo.png" alt="SAB Logo" class="logo-image">
+                    SAB(Ships and Buildings)
+                </div>
+            </div>
+
+            <!-- Hero -->
+            <section class="hero">
+                <h1 class="hero-title">Global Project<br>Orchestrator</h1>
+                <p class="hero-subtitle"><span class="hero-subtitle-underline">Orchestrating complex global projects through negotiation and coordination.</span> We assemble optimal talent worldwide to enable cross-border collaboration.</p>
+                <a href="#contact-en" class="cta-link">Contact Us</a>
+            </section>
+
+            <!-- Strengths -->
+            <section class="section">
+                <h2 class="section-title">Our Strengths</h2>
+                <div class="strengths-grid">
+                    <div class="strength-card">
+                        <div class="strength-number">01</div>
+                        <h3>Negotiation</h3>
+                        <p>We navigate complex stakeholder interests and achieve consensus across all parties. Negotiating on equal footing with partners worldwide, we secure optimal terms for every project. Our proven track record in multicultural and multilingual environments delivers consistent results.</p>
+                        <div class="strength-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">200+</span>
+                                <span class="stat-label">Negotiations</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">50+</span>
+                                <span class="stat-label">Countries</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="strength-card">
+                        <div class="strength-number">02</div>
+                        <h3>Coordination</h3>
+                        <p>We transcend language, cultural, and time zone barriers to ensure seamless project execution. Managing multiple teams toward a unified goal through strategic coordination. Our global perspective and flexible approach guarantee project success even in the most complex scenarios.</p>
+                        <div class="strength-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">150+</span>
+                                <span class="stat-label">Projects</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">98%</span>
+                                <span class="stat-label">Success Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="strength-card">
+                        <div class="strength-number">03</div>
+                        <h3>Business Development</h3>
+                        <p>We cultivate trusted partnerships globally and assemble best-in-class teams. Leveraging our worldwide network to assign optimal talent for every project need. Our connections with industry-leading experts enable rapid team formation perfectly matched to project requirements.</p>
+                        <div class="strength-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">500+</span>
+                                <span class="stat-label">Partners</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">30+</span>
+                                <span class="stat-label">Industries</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Services -->
+            <section class="section" id="services-en">
+                <h2 class="section-title">Services</h2>
+                <div class="service-item">
+                    <h3>International Expansion</h3>
+                    <p>End-to-end support for Japanese companies entering foreign markets and international firms entering Japan. From market research and partner development to team formation and project management.</p>
+                </div>
+                <div class="service-item">
+                    <h3>Global Team Formation</h3>
+                    <p>Assembling project teams by sourcing optimal specialists worldwide. Supporting all disciplines including engineering, design, marketing, and consulting.</p>
+                </div>
+                <div class="service-item">
+                    <h3>Cross-border Projects</h3>
+                    <p>Comprehensive management of complex multi-country projects. Including M&A support, product development, and multinational collaborative initiatives.</p>
+                </div>
+                <div class="service-item">
+                    <h3>Corporate Negotiation & Coordination</h3>
+                    <p>Neutral facilitation of complex negotiation and coordination scenarios. Business alliance negotiations, JV formation, dispute resolution, and stakeholder alignment.</p>
+                </div>
+                <div class="service-item">
+                    <h3>Consulting Services</h3>
+                    <p>Comprehensive consulting services from business strategy formulation to implementation support. Market analysis, business planning, organizational design, and process improvement to holistically support corporate growth.</p>
+                </div>
+                <div class="service-item">
+                    <h3>Interpretation & Customs Clearance</h3>
+                    <p>Comprehensive support for interpretation services and customs operations essential for international business. From business negotiation and conference interpretation to import/export customs procedures and tariff declarations.</p>
+                </div>
+            </section>
+
+            <!-- Members -->
+            <section class="section" id="members-en">
+                <h2 class="section-title">Members</h2>
+                <div class="members-scroll">
+                    <button class="scroll-button scroll-left" onclick="scrollMembers('left-en')">‹</button>
+                    <div class="members-track" id="membersTrackEn">
+                        <div class="member-card">
+                            <div class="member-photo">
+                                <img src="member1.jpg" alt="Member 1">
+                            </div>
+                            <div class="member-name">Taro Yamada</div>
+                            <div class="member-title">CEO / Founder</div>
+                            <div class="member-bio">
+                                With over 20 years of experience at the forefront of global business, Taro has led cross-border M&A and emerging market entry strategies at Fortune 500 companies before founding SAB(Ships and Buildings). He has successfully guided over 100 projects across the Asia-Pacific region, leveraging deep industry expertise and exceptional cultural bridging capabilities to navigate complex global initiatives. Holds a Bachelor's degree in Economics from the University of Tokyo and an MBA from Harvard Business School.
+                            </div>
+                        </div>
+                        <div class="member-card">
+                            <div class="member-photo">
+                                <img src="member2.jpg" alt="Member 2">
+                            </div>
+                            <div class="member-name">Hanako Sato</div>
+                            <div class="member-title">COO / Partner</div>
+                            <div class="member-bio">
+                                Hanako brings 15 years of experience in global operations optimization from leading consulting firms, specializing in multinational supply chain restructuring, overseas establishment, and local team formation. With extensive networks and proven track record particularly in Southeast Asian markets, she has successfully facilitated numerous Japanese companies' ASEAN expansions. Known for efficient project management and practical solution delivery. Holds a Bachelor's degree in Commerce from Keio University and an MBA from National University of Singapore.
+                            </div>
+                        </div>
+                        <div class="member-card">
+                            <div class="member-photo">
+                                <img src="member3.jpg" alt="Member 3">
+                            </div>
+                            <div class="member-name">Ichiro Suzuki</div>
+                            <div class="member-title">Strategic Advisor</div>
+                            <div class="member-bio">
+                                An international legal and intellectual property expert with 25 years of career experience, Ichiro specializes in international arbitration, cross-border contract negotiation, and global compliance. Having served as legal counsel for multiple multinational corporations, he has built extensive expertise in legal risk management and negotiation strategy for complex international transactions. His deep understanding of legal systems and business practices across countries provides crucial legal support for smooth global business operations. Holds a law degree from Waseda University and is a licensed attorney in New York State.
+                            </div>
+                        </div>
+                        <div class="member-card">
+                            <div class="member-photo">
+                                <img src="member4.jpg" alt="Member 4">
+                            </div>
+                            <div class="member-name">Misaki Tanaka</div>
+                            <div class="member-title">Business Development</div>
+                            <div class="member-bio">
+                                A specialist in business development focused on Western markets, Misaki has supported international expansion for companies ranging from startups to large enterprises. She brings extensive expertise in marketing strategy development, local partner cultivation, and distribution channel establishment. With particular strength in digital marketing and branding, she consistently contributes to enhancing clients' market visibility and revenue growth. Holds a Bachelor's degree in Foreign Languages from Sophia University and a Master's in Marketing from University of London.
+                            </div>
+                        </div>
+                        <div class="member-card">
+                            <div class="member-photo">
+                                <img src="member5.jpg" alt="Member 5">
+                            </div>
+                            <div class="member-name">Kenta Takahashi</div>
+                            <div class="member-title">Project Manager</div>
+                            <div class="member-bio">
+                                Specialized in managing complex cross-border projects with extensive execution experience across IT, manufacturing, and service industries. Excelling in multinational team coordination, risk management, and schedule control, he consistently delivers projects successfully even under tight deadlines and budget constraints. Proficient in both Agile and Waterfall methodologies, he provides optimal approaches tailored to each project's nature. Holds a Bachelor's degree in Engineering from Tokyo Institute of Technology and PMP certification.
+                            </div>
+                        </div>
+                    </div>
+                    <button class="scroll-button scroll-right" onclick="scrollMembers('right-en')">›</button>
+                </div>
+            </section>
+
+            <!-- Case Studies -->
+            <section class="section" id="cases-en">
+                <h2 class="section-title">Case Studies</h2>
+                <div class="case-item">
+                    <div class="case-meta">
+                        <span>2024.06</span>
+                        <span>Beauty D2C</span>
+                        <span>Japan → US</span>
+                    </div>
+                    <h3>US Market Entry for Japanese D2C Beauty Brand</h3>
+                    <p><strong>Challenge:</strong> Client sought US market entry but lacked local knowledge and a clear starting point for expansion strategy.</p>
+                    <p><strong>Result:</strong> Achieved US market launch within 6 months. Secured partnerships with 5 local vendors, exceeded first-year sales targets by 120%.</p>
+                </div>
+                <div class="case-item">
+                    <div class="case-meta">
+                        <span>2024.08</span>
+                        <span>Manufacturing</span>
+                        <span>Japan → Vietnam</span>
+                    </div>
+                    <h3>Vietnam Factory Establishment Project</h3>
+                    <p><strong>Challenge:</strong> Client planned factory establishment in Vietnam but faced complexity in partner selection and regulatory compliance.</p>
+                    <p><strong>Result:</strong> Identified reliable local partners and completed facility setup in 8 months. Operations commenced 2 months ahead of schedule.</p>
+                </div>
+                <div class="case-item">
+                    <div class="case-meta">
+                        <span>2024.10</span>
+                        <span>IT Startup</span>
+                        <span>Japan・US・UK</span>
+                    </div>
+                    <h3>Global Product Development Management</h3>
+                    <p><strong>Challenge:</strong> Client sought to develop product with Japan-US-UK distributed team but lacked coordination capability.</p>
+                    <p><strong>Result:</strong> Assembled optimal team configuration and launched beta version within 6 months. Successfully managed multilingual, multicultural environment.</p>
+                </div>
+            </section>
+
+            <!-- Partners -->
+            <section class="partners-section" id="partners-en">
+                <h2 class="partners-title">Our Partners</h2>
+                <div class="partners-scroll">
+                    <button class="scroll-button scroll-left" onclick="scrollPartners('left-en')">‹</button>
+                    <div class="partners-track" id="partnersTrackEn">
+                        <div class="partner-logo">Partner Company 1</div>
+                        <div class="partner-logo">Partner Company 2</div>
+                        <div class="partner-logo">Partner Company 3</div>
+                        <div class="partner-logo">Partner Company 4</div>
+                        <div class="partner-logo">Partner Company 5</div>
+                        <div class="partner-logo">Partner Company 6</div>
+                        <div class="partner-logo">Partner Company 7</div>
+                        <div class="partner-logo">Partner Company 8</div>
+                        <div class="partner-logo">Partner Company 9</div>
+                        <div class="partner-logo">Partner Company 10</div>
+                    </div>
+                    <button class="scroll-button scroll-right" onclick="scrollPartners('right-en')">›</button>
+                </div>
+            </section>
+
+            <!-- News -->
+            <section class="section" id="news-en">
+                <h2 class="section-title">News</h2>
+                <div class="news-item">
+                    <div class="news-date">2024.12.01</div>
+                    <div class="news-title">Website Launch</div>
+                </div>
+                <div class="news-item">
+                    <div class="news-date">2024.12.05</div>
+                    <div class="news-title">US Market Entry Support for Japanese D2C Brand</div>
+                </div>
+                <div class="news-item">
+                    <div class="news-date">2024.12.10</div>
+                    <div class="news-title">Southeast Asia Expansion Services Now Available</div>
+                </div>
+            </section>
+
+            <!-- About -->
+            <section class="section" id="about-en">
+                <h2 class="section-title">About Us</h2>
+                <div class="about-block">
+                    <h3>Mission</h3>
+                    <p>Orchestrating complex global projects to success through negotiation and coordination</p>
+                </div>
+                <div class="about-block">
+                    <h3>Vision</h3>
+                    <p>Creating a future where business professionals worldwide collaborate seamlessly across borders</p>
+                </div>
+                <div class="about-block">
+                    <h3>Values</h3>
+                    <p>Negotiation | Coordination | Business Development | Integrity</p>
+                </div>
+            </section>
+
+            <!-- Company Info -->
+            <section class="section" id="company-en">
+                <h2 class="section-title">Company Information</h2>
+                <div class="about-block">
+                    <p>Company: SAB(Ships and Buildings)<br>
+                    Founded: December 2024<br>
+                    Business: Global project execution, International expansion consulting, Global team formation, Corporate negotiation support</p>
+                </div>
+            </section>
+
+            <!-- Contact -->
+            <section class="section" id="contact-en">
+                <h2 class="section-title">Contact</h2>
+                <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+                    <div class="form-group">
+                        <label for="company-en">Company Name</label>
+                        <input type="text" id="company-en" name="company" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="name-en">Name *</label>
+                        <input type="text" id="name-en" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email-en">Email *</label>
+                        <input type="email" id="email-en" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone-en">Phone</label>
+                        <input type="tel" id="phone-en" name="phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="inquiry-en">Inquiry Type *</label>
+                        <select id="inquiry-en" name="inquiry" required>
+                            <option value="">Please Select</option>
+                            <option value="International Expansion">International Expansion</option>
+                            <option value="Global Team Formation">Global Team Formation</option>
+                            <option value="Project Execution">Project Execution</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="message-en">Message *</label>
+                        <textarea id="message-en" name="message" required></textarea>
+                    </div>
+                    <button type="submit" class="submit-button">Send Message</button>
+                </form>
+            </section>
+
+            <!-- Footer -->
+            <div class="footer">
+                <p>&copy; 2025 SAB(Ships and Buildings). All Rights Reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Partner logo scroll functionality
+        function scrollPartners(direction) {
+            const trackJa = document.getElementById('partnersTrackJa');
+            const trackEn = document.getElementById('partnersTrackEn');
+            const scrollAmount = 300;
+
+            if (direction === 'left-ja') {
+                trackJa.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+            } else if (direction === 'right-ja') {
+                trackJa.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            } else if (direction === 'left-en') {
+                trackEn.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+            } else if (direction === 'right-en') {
+                trackEn.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            }
+        }
+
+        // Member scroll functionality
+        function scrollMembers(direction) {
+            const trackJa = document.getElementById('membersTrackJa');
+            const trackEn = document.getElementById('membersTrackEn');
+            const scrollAmount = 400;
+
+            if (direction === 'left-ja') {
+                trackJa.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+            } else if (direction === 'right-ja') {
+                trackJa.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            } else if (direction === 'left-en') {
+                trackEn.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+            } else if (direction === 'right-en') {
+                trackEn.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            }
+        }
+
+        // Language switch functionality
+        function switchLanguage(lang) {
+            const contentJa = document.getElementById('contentJa');
+            const contentEn = document.getElementById('contentEn');
+            const btnJa = document.getElementById('btnJa');
+            const btnEn = document.getElementById('btnEn');
+
+            if (lang === 'ja') {
+                contentJa.classList.add('active');
+                contentEn.classList.remove('active');
+                btnJa.classList.add('active');
+                btnEn.classList.remove('active');
+            } else {
+                contentJa.classList.remove('active');
+                contentEn.classList.add('active');
+                btnJa.classList.remove('active');
+                btnEn.classList.add('active');
+            }
+
+            // Scroll to top when switching language
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Time Travel intro animation control
+        window.addEventListener('load', function() {
+            const timeYearElement = document.getElementById('timeYear');
+            const particlesContainer = document.getElementById('particles');
+            const intro = document.getElementById('bigbangIntro');
+            
+            // Create particles
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const angle = (Math.PI * 2 * i) / 30;
+                const distance = 200 + Math.random() * 200;
+                particle.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+                particle.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+                particle.style.animationDelay = `${Math.random() * 2}s`;
+                particlesContainer.appendChild(particle);
+            }
+            
+            // Time travel animation - 5 seconds total
+            const startYear = 1192;
+            const targetYear = 2025;
+            const totalYears = targetYear - startYear; // 833 years
+            const animationDuration = 4200; // 4.2 seconds for animation
+            const startTime = Date.now();
+            
+            function updateYear() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / animationDuration, 1);
+                
+                // Easing function for smooth acceleration and deceleration
+                let easedProgress;
+                if (progress < 0.1) {
+                    // Slow start
+                    easedProgress = progress * 5 * progress;
+                } else if (progress < 0.9) {
+                    // Fast middle
+                    easedProgress = 0.05 + (progress - 0.1) * 1.1;
+                } else {
+                    // Slow end
+                    const endProgress = (progress - 0.9) / 0.1;
+                    easedProgress = 0.93 + (1 - Math.pow(1 - endProgress, 2)) * 0.07;
+                }
+                
+                const currentYear = Math.floor(startYear + (totalYears * easedProgress));
+                timeYearElement.textContent = currentYear;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateYear);
+                } else {
+                    // Show 2025 for 0.4 seconds
+                    timeYearElement.textContent = targetYear;
+                    setTimeout(() => {
+                        intro.classList.add('hidden');
+                        setTimeout(() => {
+                            intro.classList.add('removed');
+                        }, 300);
+                    }, 400);
+                }
+            }
+            
+            // Start animation after 0.1 second
+            setTimeout(() => {
+                requestAnimationFrame(updateYear);
+            }, 100);
+        });
+    </script>
+    </div> <!-- End of main-content -->
+</body>
+</html>
